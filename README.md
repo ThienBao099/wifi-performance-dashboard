@@ -8,6 +8,8 @@ The workspace saves notes and selected files in the browser's local IndexedDB st
 
 Browser storage may be cleared or evicted. Keep a separate copy of important files. Saved items are not synced between devices and can be deleted from the workspace.
 
+Select **View** on a saved item to preview notes, PDFs, common raster images, and text files directly from local storage. Previews work offline after the app shell is ready. PDF display depends on the browser's built-in PDF viewer. Text previews show up to 1 MiB. Other file types can be opened using **Download**.
+
 ## How it works
 
 The browser fetches a 4 MiB sample from the same site and measures elapsed time. The dashboard reports average Mbps, time to response headers, and the sample size. Tests run only when requested.

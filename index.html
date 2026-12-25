@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f2">
   <title>Wi-Fi Dashboard — Connection workspace</title>
-  <link rel="stylesheet" href="./public/styles.css?v=4">
-  <script type="module" src="./public/app.js?v=4"></script>
-  <script type="module" src="./public/workspace.js?v=4"></script>
+  <link rel="stylesheet" href="./public/styles.css?v=5">
+  <script type="module" src="./public/app.js?v=5"></script>
+  <script type="module" src="./public/workspace.js?v=5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -117,5 +117,12 @@
       </div>
     </main>
   </div>
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-header">
+      <h2 id="viewer-title">File preview</h2>
+      <form method="dialog"><button class="secondary" type="submit">Close</button></form>
+    </div>
+    <div id="viewer-content" class="viewer-content"></div>
+  </dialog>
 </body>
 </html>
