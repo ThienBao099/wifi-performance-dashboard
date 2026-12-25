@@ -6,6 +6,7 @@
   <title>Wi-Fi Performance Dashboard</title>
   <link rel="stylesheet" href="./public/styles.css">
   <script type="module" src="./public/app.js"></script>
+  <script type="module" src="./public/workspace.js"></script>
 </head>
 <body>
   <main>
@@ -27,6 +28,24 @@
         <article><span>Response time</span><strong id="response">—</strong><small>ms to response headers</small></article>
         <article><span>Downloaded</span><strong id="size">—</strong><small>MiB</small></article>
       </div>
+    </section>
+    <section class="workspace" aria-labelledby="workspace-title">
+      <div class="section-heading"><h2 id="workspace-title">Offline workspace</h2><span id="offline-state">Preparing offline access…</span></div>
+      <p>Save notes and files on this device for use when Wi-Fi is slow or unavailable.</p>
+      <form id="note-form">
+        <label for="note-title">Note title</label>
+        <input id="note-title" maxlength="120" required placeholder="e.g. Travel details">
+        <label for="note-text">Note</label>
+        <textarea id="note-text" rows="4" maxlength="50000" required placeholder="Write or paste text here"></textarea>
+        <button type="submit">Save note</button>
+      </form>
+      <div class="file-picker">
+        <label for="files">Save files for offline use</label>
+        <input id="files" type="file" multiple>
+        <small>Files stay in this browser on this device. Browser storage can be cleared by your device.</small>
+      </div>
+      <p id="workspace-status" role="status" aria-live="polite"></p>
+      <div id="saved-items" class="saved-items"></div>
     </section>
     <aside><h2>Getting useful results</h2><p>Run the test a few times and compare results near your router and in your usual spot. Results reflect your connection to this website and can vary with server load and other traffic.</p></aside>
     <footer>Browser-based · Tests run only when requested</footer>

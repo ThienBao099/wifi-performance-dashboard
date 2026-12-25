@@ -2,6 +2,12 @@
 
 A static website that measures download performance to the website itself. Visitors open the page in a browser and select **Run test**. No installation, account, or application download is required.
 
+## Offline workspace
+
+The workspace saves notes and selected files in the browser's local IndexedDB storage. Files up to 25 MiB each can be saved. After the page reports **Offline access ready**, its interface and saved workspace can be opened without a connection on the same browser and device. Speed tests still require internet access.
+
+Browser storage may be cleared or evicted. Keep a separate copy of important files. Saved items are not synced between devices and can be deleted from the workspace.
+
 ## How it works
 
 The browser fetches a 4 MiB sample from the same site and measures elapsed time. The dashboard reports average Mbps, time to response headers, and the sample size. Tests run only when requested.

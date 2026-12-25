@@ -13,6 +13,23 @@ p, small, footer, .section-heading span, article span { color: #a9bdc6; line-hei
 .intro, aside, article { border: 1px solid #30444f; background: #192832; border-radius: 18px; }
 .intro { padding: 28px; margin-bottom: 34px; }
 .intro h2 { margin: 8px 0; font-size: 30px; }
+.intro button { margin-top: 18px; }
+.workspace { margin-top: 32px; padding: 24px; border: 1px solid #30444f; border-radius: 18px; background: #192832; }
+.workspace .section-heading { flex-wrap: wrap; }
+#offline-state { color: #64d9c1; font-size: 13px; }
+.workspace label { margin-top: 14px; }
+.workspace input, textarea { width: 100%; padding: 12px; border: 1px solid #46606d; border-radius: 10px; background: #101b24; color: inherit; font: inherit; }
+textarea { resize: vertical; }
+.workspace form button { margin-top: 10px; }
+.file-picker { margin-top: 20px; }
+.file-picker small { display: block; margin-top: 6px; }
+#workspace-status { color: #64d9c1; margin-top: 12px; }
+.saved-items { display: grid; gap: 12px; margin-top: 14px; }
+.saved-items article { background: #101b24; }
+.saved-items h3 { margin: 0 0 8px; overflow-wrap: anywhere; }
+.item-detail { white-space: pre-wrap; overflow-wrap: anywhere; }
+.item-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+button.secondary { background: #253c48; color: #e9f3f4; padding: 8px 12px; font-size: 14px; }
 form { margin-top: 24px; }
 label { display: block; margin-bottom: 8px; font-weight: 600; }
 .form-row { gap: 10px; }

@@ -1,0 +1,25 @@
+// Bump the version when changing the app shell so browsers receive the update.
+const prefix = `wifi-dashboard-${self.registration.scope}-`;
+const cacheName = `${prefix}v1`;
+const shell = ['./', './index.html', './public/styles.css', './public/app.js',
+  './public/metrics.js', './public/workspace.js'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(names => Promise.all(
+    names.filter(name => name.startsWith(prefix) && name !== cacheName).map(name => caches.delete(name))
+  )));
+});
+
+self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  const shellUrls = shell.map(path => new URL(path, self.registration.scope).href);
+  if (event.request.method !== 'GET' || !shellUrls.includes(url.href)) return;
+  // The shell is cached. Speed-test samples are deliberately never cached.
+  event.respondWith(caches.open(cacheName).then(async cache =>
+    (await cache.match(event.request)) || fetch(event.request)
+  ));
+});

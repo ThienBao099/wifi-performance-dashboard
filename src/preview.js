@@ -6,6 +6,9 @@ const files = new Map([
   ['/', ['../index.html', 'text/html; charset=utf-8']],
   ['/public/app.js', ['../public/app.js', 'text/javascript; charset=utf-8']],
   ['/public/metrics.js', ['../public/metrics.js', 'text/javascript; charset=utf-8']],
+  ['/public/workspace.js', ['../public/workspace.js', 'text/javascript; charset=utf-8']],
+  ['/sw.js', ['../sw.js', 'text/javascript; charset=utf-8']],
+  ['/index.html', ['../index.html', 'text/html; charset=utf-8']],
   ['/public/styles.css', ['../public/styles.css', 'text/css; charset=utf-8']],
   ['/public/sample.bin', ['../public/sample.bin', 'application/octet-stream']]
 ]);
