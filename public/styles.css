@@ -254,3 +254,66 @@ main {
 @media (forced-colors: active) {
   .hero h2, .page-heading h1 { color: CanvasText; background: none; }
 }
+
+/* Illustrated transition between the overview and the workspace. */
+.arctic-transition {
+  position: relative;
+  margin: 26px 0;
+  overflow: hidden;
+  border: 1px solid #31556b;
+  border-radius: 18px;
+  background: #102b43;
+  box-shadow: 0 8px 24px #020b1638;
+}
+.arctic-landscape { display: block; width: 100%; height: auto; }
+.scene-deer { transform: translate(395px, 58px); }
+.scene-penguin { transform: translate(365px, 92px); }
+.scene-aurora { filter: blur(6px); }
+.scene-caption {
+  position: absolute;
+  inset: 10px 12px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.scene-caption span {
+  color: #d1f4fb;
+  background: #0b2133bd;
+  border: 1px solid #709eb34d;
+  border-radius: 20px;
+  padding: 4px 9px;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+#motion-toggle {
+  pointer-events: auto;
+  color: #d1f4fb;
+  background: #0b2133dc;
+  border: 1px solid #709eb366;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 11px;
+}
+#motion-toggle:focus-visible { outline: 2px solid #79e4f7; outline-offset: 2px; }
+.deer-leg, .penguin-foot, .penguin-wing { transform-box: fill-box; transform-origin: 50% 0; }
+.is-moving .deer-leg { animation: deer-stride .38s ease-in-out infinite alternate; }
+.is-moving .deer-leg.back { animation-direction: alternate-reverse; }
+.is-moving .penguin-foot, .is-moving .penguin-wing { animation: penguin-step .42s ease-in-out infinite alternate; }
+.is-moving .penguin-foot.right { animation-direction: alternate-reverse; }
+@keyframes deer-stride { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes penguin-step { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+/* Sections settle gently into place as they enter the viewport. */
+.section-enter { animation: section-settle .55s ease-out both; }
+@keyframes section-settle { from { opacity: .72; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .section-enter, .is-moving .deer-leg, .is-moving .penguin-foot, .is-moving .penguin-wing { animation: none; }
+}
+@media (max-width: 620px) {
+  .arctic-transition { margin: 18px 0; }
+  .scene-caption { inset: 4px 6px auto; }
+  .scene-caption span, #motion-toggle { font-size: 9px; padding: 2px 6px; }
+}
+.scene-deer-young { transform: translate(418px, 78px) scale(.7); }

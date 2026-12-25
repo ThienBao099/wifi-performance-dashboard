@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const files = new Map([
   ['/', ['../index.html', 'text/html; charset=utf-8']],
+  ['/public/arctic-motion.js', ['../public/arctic-motion.js', 'text/javascript; charset=utf-8']],
   ['/public/app.js', ['../public/app.js', 'text/javascript; charset=utf-8']],
   ['/public/metrics.js', ['../public/metrics.js', 'text/javascript; charset=utf-8']],
   ['/public/workspace.js', ['../public/workspace.js', 'text/javascript; charset=utf-8']],
