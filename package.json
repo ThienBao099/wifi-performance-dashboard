@@ -1,0 +1,14 @@
+{
+  "name": "wifi-performance-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A local, opt-in download performance dashboard.",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
