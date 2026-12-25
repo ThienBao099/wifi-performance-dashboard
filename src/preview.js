@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises';
 
 const files = new Map([
   ['/', ['../index.html', 'text/html; charset=utf-8']],
+  ['/public/lecture-reader.js', ['../public/lecture-reader.js', 'text/javascript; charset=utf-8']],
+  ['/public/vendor/pdf.mjs', ['../public/vendor/pdf.mjs', 'text/javascript; charset=utf-8']],
+  ['/public/vendor/pdf.worker.mjs', ['../public/vendor/pdf.worker.mjs', 'text/javascript; charset=utf-8']],
   ['/public/arctic-motion.js', ['../public/arctic-motion.js', 'text/javascript; charset=utf-8']],
   ['/public/app.js', ['../public/app.js', 'text/javascript; charset=utf-8']],
   ['/public/metrics.js', ['../public/metrics.js', 'text/javascript; charset=utf-8']],

@@ -6,11 +6,12 @@
   <meta name="theme-color" content="#07111f">
   <title>ArcticGuardian — Connection workspace</title>
   <link rel="icon" type="image/png" href="./public/guardian-mark.png">
-  <link rel="stylesheet" href="./public/styles.css?v=11">
-  <script type="module" src="./public/app.js?v=11"></script>
-  <script type="module" src="./public/workspace.js?v=11"></script>
-  <script type="module" src="./public/assistant.js?v=11"></script>
-  <script type="module" src="./public/arctic-motion.js?v=11"></script>
+  <link rel="stylesheet" href="./public/styles.css?v=12">
+  <script type="module" src="./public/app.js?v=12"></script>
+  <script type="module" src="./public/workspace.js?v=12"></script>
+  <script type="module" src="./public/assistant.js?v=12"></script>
+  <script type="module" src="./public/arctic-motion.js?v=12"></script>
+  <script type="module" src="./public/lecture-reader.js?v=12"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,6 +35,7 @@
       <nav class="nav">
         <a class="nav-link active" href="#overview"><svg class="icon"><use href="#i-grid"/></svg> Overview</a>
         <a class="nav-link" href="#workspace"><svg class="icon"><use href="#i-folder"/></svg> Offline workspace</a>
+        <a class="nav-link" href="#lecture-reader"><svg class="icon"><use href="#i-file"/></svg> Lecture reader</a>
         <a class="nav-link" href="#assistant" aria-controls="assistant"><svg class="icon"><use href="#i-activity"/></svg> AI assistant</a>
       </nav>
       <div class="sidebar-note">
@@ -191,6 +193,38 @@
           </div>
           <p class="storage-note">Browser storage can be cleared by your device. Keep a separate copy of important files.</p>
         </section>
+    <section id="lecture-reader" class="workspace lecture-reader" aria-labelledby="reader-title">
+      <div class="eyebrow">Listen and review</div>
+      <h2 id="reader-title">Lecture Reader</h2>
+      <p class="reader-help">Paste text or open a PDF from your device. Files stay in your browser. Scanned PDFs may need text recognition first.</p>
+      <div class="tool-actions">
+        <label class="file-button">Open PDF
+          <input class="visually-hidden" id="reader-pdf" type="file" accept="application/pdf,.pdf">
+        </label>
+        <button type="button" id="reader-clear">Clear text</button>
+      </div>
+      <label class="visually-hidden" for="reader-text">Lecture text</label>
+      <textarea id="reader-text" placeholder="Paste lecture text here, or open a PDF above…"></textarea>
+      <div class="tool-actions">
+        <button class="primary" type="button" id="reader-play">Read aloud</button>
+        <button type="button" id="reader-pause">Pause</button>
+        <button type="button" id="reader-stop">Stop</button>
+        <label>Speed
+          <select id="reader-speed">
+            <option value="0.75">0.75×</option><option value="1" selected>1×</option>
+            <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+          </select>
+        </label>
+      </div>
+      <p class="reader-help" id="reader-status" role="status">Read aloud uses voices available in your browser.</p>
+      <!-- This read-only view follows speech without changing the editable text. -->
+      <details class="follow-panel" open>
+        <summary>Follow along</summary>
+        <label class="follow-options"><input type="checkbox" id="follow-scroll" checked> Auto-scroll while reading</label>
+        <div class="follow-text" id="follow-text" tabindex="0" aria-label="Lecture follow-along text">Paste text or open a PDF to see it here.</div>
+        <p class="reader-help">The current word is highlighted when your browser supplies speech timing.</p>
+      </details>
+    </section>
         <section id="assistant" class="assistant-panel" aria-labelledby="assistant-title" hidden>
           <div class="drawer-header">
             <div><div class="eyebrow">LOCAL AI</div><h2 id="assistant-title">AI assistant</h2></div>

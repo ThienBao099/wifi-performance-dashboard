@@ -40,3 +40,15 @@ npm test
 ```
 
 Open `http://127.0.0.1:3000` for the local preview. The website itself consists of `index.html` and the files in `public/`. The `src/` directory contains the preview server, and `test/` contains automated checks.
+
+## Lecture Reader
+
+Open **Lecture reader** in the workspace navigation to paste lecture text or
+extract selectable text from a local PDF. Read aloud with pause, stop, speed
+selection, follow-along highlighting and optional auto-scroll. The text and
+speed are saved in this browser. PDF extraction works offline once the app
+shell has been cached. Scanned PDFs require text recognition beforehand.
+Speech requires an on-device voice supported by the browser.
+
+PDF extraction uses Mozilla PDF.js 6.5.438, distributed under the Apache
+License 2.0. The bundled modules retain their original license notices.

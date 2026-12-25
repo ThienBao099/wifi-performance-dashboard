@@ -81,9 +81,11 @@ updateConnection();
 // Highlight the section currently visible in the page.
 function updateNavigation() {
   const workspace = document.querySelector('#workspace');
+  const reader = document.querySelector('#lecture-reader');
   const assistant = document.querySelector('#assistant');
   const threshold = window.innerHeight * 0.4;
   const section = !assistant.hidden ? 'assistant' :
+    reader.getBoundingClientRect().top < threshold ? 'lecture-reader' :
     workspace.getBoundingClientRect().top < threshold ? 'workspace' : 'overview';
   document.querySelectorAll('.nav-link').forEach(link => {
     const active = link.hash === `#${section}`;
@@ -92,7 +94,7 @@ function updateNavigation() {
     else link.removeAttribute('aria-current');
   });
   document.querySelector('.breadcrumb b').textContent =
-    { overview: 'Overview', workspace: 'Offline workspace', assistant: 'AI assistant' }[section];
+    { overview: 'Overview', workspace: 'Offline workspace', 'lecture-reader': 'Lecture reader', assistant: 'AI assistant' }[section];
 }
 window.addEventListener('scroll', updateNavigation, { passive: true });
 window.addEventListener('resize', updateNavigation);
