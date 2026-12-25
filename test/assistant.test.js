@@ -16,8 +16,8 @@ test('bundled runtime supports the selected coding model and worker API', async 
 test('offline shell includes the assistant interface', async () => {
   const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(worker, /public\/assistant\.js\?v=7/);
-  assert.match(page, /public\/assistant\.js\?v=7/);
+  assert.match(worker, /public\/assistant\.js\?v=8/);
+  assert.match(page, /public\/assistant\.js\?v=8/);
   for (const record of prebuiltAppConfig.model_list.filter(item => item.model_id.includes('Qwen2.5-1.5B-Instruct-q4f32'))) {
     assert.ok(page.includes(record.model_id));
   }

@@ -18,6 +18,8 @@ Once loaded, the model runs on the device in a Web Worker. Chat messages stay in
 
 The assistant can draft and explain code and suggest debugging steps. It cannot execute code or inspect your project automatically. Review and test its output. The bundled WebLLM runtime is provided under the [Apache 2.0 license](public/vendor/WEBLLM-LICENSE.txt).
 
+The chat uses the model tokenizer to budget the 4,096-token context, dropping older turns when needed. Replies can use up to 2,048 tokens, depending on available context. The displayed prompt count includes an estimate for chat-template tokens. Context errors retry with the latest message and a shorter reply limit. GPU errors before any output trigger one local model restart.
+
 ## How it works
 
 The browser fetches a 4 MiB sample from the same site and measures elapsed time. The dashboard reports average Mbps, time to response headers, and the sample size. Tests run only when requested.

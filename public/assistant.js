@@ -1,3 +1,5 @@
+import { buildPrompt, failureKind } from './chat-budget.js';
+
 const modelSelect = document.querySelector('#model-select');
 const launch = document.querySelector('#assistant-launch');
 const panel = document.querySelector('#assistant');
@@ -146,6 +148,20 @@ async function unload() {
   }
 }
 
+async function startEngine() {
+  const webllm = await import('./vendor/web-llm.js');
+  worker = new Worker(new URL('./ai-worker.js', import.meta.url), { type: 'module' });
+  const workerFailure = new Promise((_, reject) => {
+    worker.addEventListener('error', () => reject(new Error('The AI worker could not start.')), { once: true });
+  });
+  return Promise.race([
+    webllm.CreateWebWorkerMLCEngine(worker, modelSelect.value, {
+      initProgressCallback: report => { progress.textContent = report.text; }
+    }, { context_window_size: 4096 }),
+    workerFailure
+  ]);
+}
+
 load.addEventListener('click', async () => {
   busy = true;
   updateControls();
@@ -165,16 +181,7 @@ load.addEventListener('click', async () => {
     if (!navigator.onLine && !(await webllm.hasModelInCache(modelSelect.value))) {
       throw new Error('Connect to download the model first.');
     }
-    worker = new Worker(new URL('./ai-worker.js', import.meta.url), { type: 'module' });
-    const workerFailure = new Promise((_, reject) => {
-      worker.addEventListener('error', () => reject(new Error('The AI worker could not start.')), { once: true });
-    });
-    engine = await Promise.race([
-      webllm.CreateWebWorkerMLCEngine(worker, modelSelect.value, {
-        initProgressCallback: report => { progress.textContent = report.text; }
-      }, { context_window_size: 4096 }),
-      workerFailure
-    ]);
+    engine = await startEngine();
     state.textContent = 'Model ready';
     progress.textContent = 'Model loaded locally. You can use chat offline after caching finishes.';
     remove.hidden = false;
@@ -219,32 +226,78 @@ form.addEventListener('submit', async event => {
   addMessage('user', text);
   const body = addMessage('assistant', 'Thinking…');
   let answer = '';
+  let truncated = false;
+  const budgetStatus = document.querySelector('#chat-budget');
   try {
-    // Limit context so long conversations remain practical on smaller GPUs.
-    const recent = [];
-    let length = 0;
-    for (const message of [...conversation].reverse()) {
-      if (recent.length && length + message.content.length > 10000) break;
-      recent.unshift(message);
-      length += message.content.length;
-    }
-    const stream = await engine.chat.completions.create({
-      messages: [{ role: 'system', content: modelSelect.value.includes('Coder') ? instructions.coding : instructions.general }, ...recent],
-      stream: true, temperature: 0.2, max_tokens: 1024
-    });
-    for await (const chunk of stream) {
-      answer += chunk.choices[0]?.delta?.content || '';
-      body.textContent = answer;
-      body.className = 'chat-text';
-      messages.scrollTop = messages.scrollHeight;
+    const system = modelSelect.value.includes('Coder') ? instructions.coding : instructions.general;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const history = attempt ? conversation.slice(-1) : conversation;
+        const plan = await buildPrompt(value => engine.tokenize(value), system, history, attempt ? 512 : undefined);
+        budgetStatus.textContent = `Approx. ${plan.promptTokens} prompt tokens · up to ${plan.maxTokens} reply tokens` +
+          (plan.dropped ? ' · older messages omitted' : '');
+        const stream = await engine.chat.completions.create({
+          messages: plan.messages, stream: true, temperature: 0.2, max_tokens: plan.maxTokens
+        });
+        for await (const chunk of stream) {
+          answer += chunk.choices[0]?.delta?.content || '';
+          if (chunk.choices[0]?.finish_reason === 'length') truncated = true;
+          body.textContent = answer;
+          body.className = 'chat-text';
+          messages.scrollTop = messages.scrollHeight;
+        }
+        break;
+      } catch (error) {
+        const kind = failureKind(error);
+        if (attempt || answer || String(error.message).startsWith('This message is too long')) throw error;
+        if (kind === 'context') {
+          budgetStatus.textContent = 'Retrying with only your latest message and a shorter reply…';
+        } else if (kind === 'gpu') {
+          budgetStatus.textContent = 'Restarting the local model and retrying once…';
+          worker?.terminate();
+          worker = null;
+          engine = null;
+          engine = await startEngine();
+        } else { throw error; }
+      }
     }
     if (answer) {
       conversation.push({ role: 'assistant', content: answer });
       body.className = '';
       renderAnswer(body, answer);
-    } else { body.textContent = 'No response generated.'; }
+      if (truncated) {
+        const notice = document.createElement('p');
+        notice.className = 'chat-text';
+        notice.textContent = 'Reply reached its token limit. Ask the assistant to continue.';
+        body.append(notice);
+      }
+    } else {
+      body.textContent = 'No response generated.';
+      conversation.pop();
+    }
   } catch (error) {
-    body.textContent = `Generation failed: ${error.message}`;
+    const kind = failureKind(error);
+    const hint = kind === 'gpu' ? 'The GPU could not finish the request. Close other GPU-heavy tabs and reload the model.' :
+      kind === 'context' ? 'Try a shorter prompt or start a new chat.' : 'Try again or reload the model.';
+    const detail = `${hint} (${error.message || 'Unknown error'})`;
+    if (answer) {
+      conversation.push({ role: 'assistant', content: answer });
+      renderAnswer(body, answer);
+      const notice = document.createElement('p');
+      notice.className = 'chat-text';
+      notice.textContent = `Reply interrupted. ${detail}`;
+      body.append(notice);
+    } else {
+      conversation.pop();
+      body.textContent = detail;
+      input.value = text;
+    }
+    budgetStatus.textContent = 'Generation stopped.';
+    if (!engine) {
+      worker?.terminate();
+      worker = null;
+      state.textContent = 'Model unavailable';
+    }
   } finally {
     busy = false;
     updateControls();

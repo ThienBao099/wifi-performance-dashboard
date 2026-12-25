@@ -8,6 +8,7 @@ const files = new Map([
   ['/public/metrics.js', ['../public/metrics.js', 'text/javascript; charset=utf-8']],
   ['/public/workspace.js', ['../public/workspace.js', 'text/javascript; charset=utf-8']],
   ['/public/assistant.js', ['../public/assistant.js', 'text/javascript; charset=utf-8']],
+  ['/public/chat-budget.js', ['../public/chat-budget.js', 'text/javascript; charset=utf-8']],
   ['/public/ai-worker.js', ['../public/ai-worker.js', 'text/javascript; charset=utf-8']],
   ['/public/vendor/web-llm.js', ['../public/vendor/web-llm.js', 'text/javascript; charset=utf-8']],
   ['/sw.js', ['../sw.js', 'text/javascript; charset=utf-8']],

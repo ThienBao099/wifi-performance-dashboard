@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f2">
   <title>Wi-Fi Dashboard — Connection workspace</title>
-  <link rel="stylesheet" href="./public/styles.css?v=7">
-  <script type="module" src="./public/app.js?v=7"></script>
-  <script type="module" src="./public/workspace.js?v=7"></script>
-  <script type="module" src="./public/assistant.js?v=7"></script>
+  <link rel="stylesheet" href="./public/styles.css?v=8">
+  <script type="module" src="./public/app.js?v=8"></script>
+  <script type="module" src="./public/workspace.js?v=8"></script>
+  <script type="module" src="./public/assistant.js?v=8"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -144,7 +144,8 @@
           </div>
           <form id="chat-form">
             <label for="chat-input">Message</label>
-            <textarea id="chat-input" rows="4" maxlength="8000" placeholder="Describe a coding task or paste code and an error…" required disabled></textarea>
+            <textarea id="chat-input" rows="4" maxlength="16000" placeholder="Ask a question or paste code and an error…" required disabled></textarea>
+            <small id="chat-budget" role="status" aria-live="polite">Replies adapt to the available context.</small>
             <div class="item-actions">
               <button id="send-chat" type="submit" disabled>Send message</button>
               <button id="stop-chat" class="secondary" type="button" disabled>Stop</button>
