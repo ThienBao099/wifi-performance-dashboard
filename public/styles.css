@@ -341,3 +341,13 @@ main {
 .current-passage { background: #22566b; border-radius: 3px; }
 ::highlight(study-line) { background: #204b60; color: #edfaff; }
 ::highlight(study-word) { background: #69d9eb; color: #092438; }
+
+/* Checkboxes keep their native size inside the follow-along controls. */
+.follow-options input[type="checkbox"] {
+  display: inline-block;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: #65d8eb;
+}

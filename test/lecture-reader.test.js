@@ -8,7 +8,7 @@ test('lecture reader controls and PDF modules are included in the offline shell'
   for (const id of ['reader-text', 'reader-pdf', 'reader-play', 'reader-pause', 'reader-stop', 'reader-speed', 'follow-text', 'follow-scroll']) {
     assert.ok(page.includes('id="' + id + '"'), id);
   }
-  for (const path of ['lecture-reader.js?v=12', 'vendor/pdf.mjs', 'vendor/pdf.worker.mjs']) {
+  for (const path of ['lecture-reader.js?v=13', 'vendor/pdf.mjs', 'vendor/pdf.worker.mjs']) {
     assert.ok(worker.includes(path), path);
   }
   for (const path of ['pdf.mjs', 'pdf.worker.mjs']) {
