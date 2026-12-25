@@ -3,52 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wi-Fi Performance Dashboard</title>
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Wi-Fi Dashboard — Connection workspace</title>
   <link rel="stylesheet" href="./public/styles.css">
   <script type="module" src="./public/app.js"></script>
   <script type="module" src="./public/workspace.js"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="mark" aria-hidden="true">≋</div>
-      <div><div class="eyebrow">BROWSER PERFORMANCE TOOL</div><h1>Wi-Fi Dashboard</h1></div>
-    </header>
-    <section class="intro">
-      <div class="eyebrow">CONNECTION TEST</div>
-      <h2>Measure download performance</h2>
-      <p>Test your connection to this website directly in your browser.</p>
-      <button id="run" type="button">Run test <span aria-hidden="true">→</span></button>
-      <p id="status" role="status" aria-live="polite">Ready when you are.</p>
-    </section>
-    <section aria-labelledby="results-title">
-      <div class="section-heading"><h2 id="results-title">Latest results</h2><span>Current session</span></div>
-      <div class="metrics">
-        <article><span>Download speed</span><strong id="speed">—</strong><small>Mbps</small></article>
-        <article><span>Response time</span><strong id="response">—</strong><small>ms to response headers</small></article>
-        <article><span>Downloaded</span><strong id="size">—</strong><small>MiB</small></article>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- Shared line icons keep the interface consistent without external assets. -->
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 16a4.5 4.5 0 0 1 6 0"/><circle cx="12" cy="20" r="1"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9H3z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h5"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  </svg>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview">
+        <span class="brand-mark"><svg class="icon"><use href="#i-wifi"/></svg></span>
+        <span><b>Wi-Fi Dashboard</b><small>Connection workspace</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav">
+        <a class="nav-link active" href="#overview"><svg class="icon"><use href="#i-grid"/></svg> Overview</a>
+        <a class="nav-link" href="#workspace"><svg class="icon"><use href="#i-folder"/></svg> Offline workspace</a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="mini-icon"><svg class="icon"><use href="#i-file"/></svg></span>
+        <b>Made for low connectivity</b>
+        <p>Save notes and files here for access when your connection drops.</p>
       </div>
-    </section>
-    <section class="workspace" aria-labelledby="workspace-title">
-      <div class="section-heading"><h2 id="workspace-title">Offline workspace</h2><span id="offline-state">Preparing offline access…</span></div>
-      <p>Save notes and files on this device for use when Wi-Fi is slow or unavailable.</p>
-      <form id="note-form">
-        <label for="note-title">Note title</label>
-        <input id="note-title" maxlength="120" required placeholder="e.g. Travel details">
-        <label for="note-text">Note</label>
-        <textarea id="note-text" rows="4" maxlength="50000" required placeholder="Write or paste text here"></textarea>
-        <button type="submit">Save note</button>
-      </form>
-      <div class="file-picker">
-        <label for="files">Save files for offline use</label>
-        <input id="files" type="file" multiple>
-        <small>Files stay in this browser on this device. Browser storage can be cleared by your device.</small>
+    </aside>
+    <main id="main">
+      <div class="topbar">
+        <div class="breadcrumb">Workspace <span aria-hidden="true">/</span> <b>Overview</b></div>
+        <div class="connection-pill"><span class="dot"></span><span id="connection-state">Browser online</span></div>
       </div>
-      <p id="workspace-status" role="status" aria-live="polite"></p>
-      <div id="saved-items" class="saved-items"></div>
-    </section>
-    <aside><h2>Getting useful results</h2><p>Run the test a few times and compare results near your router and in your usual spot. Results reflect your connection to this website and can vary with server load and other traffic.</p></aside>
-    <footer>Browser-based · Tests run only when requested</footer>
-  </main>
+      <div class="content">
+        <section id="overview" class="overview">
+          <div class="page-heading">
+            <div class="eyebrow">CONNECTION TOOLS</div>
+            <h1>Connection overview</h1>
+            <p>Measure your connection and keep essentials available offline.</p>
+          </div>
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="hero-tag"><svg class="icon"><use href="#i-activity"/></svg> SPEED TEST</div>
+              <h2>How fast is your connection?</h2>
+              <p>Run a download test to measure your connection to this website.</p>
+              <button id="run" type="button"><svg class="icon"><use href="#i-activity"/></svg><span>Run speed test</span></button>
+              <div id="status" role="status" aria-live="polite">Ready to test</div>
+            </div>
+            <div class="signal-art" aria-hidden="true">
+              <svg viewBox="0 0 320 260" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="wave" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b4f3dc"/><stop offset="1" stop-color="#43ae92"/></linearGradient>
+                </defs>
+                <g fill="none" stroke="url(#wave)" stroke-width="1.5">
+                  <ellipse cx="180" cy="190" rx="126" ry="48" opacity=".25"/>
+                  <ellipse cx="180" cy="190" rx="101" ry="38" opacity=".4"/>
+                  <ellipse cx="180" cy="190" rx="76" ry="28" opacity=".6"/>
+                  <ellipse cx="180" cy="190" rx="50" ry="18" opacity=".85"/>
+                  <path d="M96 82 Q180 12 264 82 M112 103 Q180 47 248 103 M132 124 Q180 85 228 124" stroke-width="8" stroke-linecap="round"/>
+                </g>
+                <circle cx="180" cy="145" r="8" fill="#b4f3dc"/>
+                <circle cx="180" cy="190" r="4" fill="#b4f3dc"/>
+              </svg>
+            </div>
+          </div>
+          <div class="section-heading results-heading"><div><div class="eyebrow">MEASUREMENTS</div><h2>Latest results</h2></div><span class="subtle-pill">Current session</span></div>
+          <div class="metrics">
+            <article class="metric"><div class="metric-icon"><svg class="icon"><use href="#i-download"/></svg></div><span>Download speed</span><div class="metric-value"><strong id="speed">—</strong><small>Mbps</small></div></article>
+            <article class="metric"><div class="metric-icon amber"><svg class="icon"><use href="#i-clock"/></svg></div><span>Response time</span><div class="metric-value"><strong id="response">—</strong><small>ms</small></div></article>
+            <article class="metric"><div class="metric-icon blue"><svg class="icon"><use href="#i-file"/></svg></div><span>Downloaded</span><div class="metric-value"><strong id="size">—</strong><small>MiB</small></div></article>
+          </div>
+          <div class="history-panel">
+            <div class="section-heading"><h2>Session history</h2><span class="subtle-pill">Last 8 tests</span></div>
+            <div id="history" class="history"><p class="empty">Your test results will appear here.</p></div>
+          </div>
+        </section>
+        <section id="workspace" class="workspace">
+          <div class="section-heading"><div><div class="eyebrow">LOCAL STORAGE</div><h2>Offline workspace</h2></div><span id="offline-state" class="subtle-pill">Preparing offline access…</span></div>
+          <p>Keep notes and files on this device for use without a connection.</p>
+          <div class="workspace-grid">
+            <div class="editor">
+              <h3>Write a note</h3>
+              <form id="note-form">
+                <label for="note-title">Title</label>
+                <input id="note-title" maxlength="120" required placeholder="e.g. Travel details">
+                <label for="note-text">Note</label>
+                <textarea id="note-text" rows="5" maxlength="50000" required placeholder="Write or paste text here"></textarea>
+                <button type="submit">Save note</button>
+              </form>
+              <div class="file-picker">
+                <label for="files">Add files</label>
+                <input id="files" type="file" multiple>
+                <small>Up to 25 MiB per file. Stored only in this browser.</small>
+              </div>
+            </div>
+            <div class="collection">
+              <h3>Saved items</h3>
+              <p id="workspace-status" role="status" aria-live="polite"></p>
+              <div id="saved-items" class="saved-items"></div>
+            </div>
+          </div>
+          <p class="storage-note">Browser storage can be cleared by your device. Keep a separate copy of important files.</p>
+        </section>
+        <footer>Wi-Fi Dashboard <span>·</span> Browser-based workspace</footer>
+      </div>
+    </main>
+  </div>
 </body>
 </html>

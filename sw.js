@@ -1,17 +1,17 @@
 // Bump the version when changing the app shell so browsers receive the update.
 const prefix = `wifi-dashboard-${self.registration.scope}-`;
-const cacheName = `${prefix}v1`;
+const cacheName = `${prefix}v2`;
 const shell = ['./', './index.html', './public/styles.css', './public/app.js',
   './public/metrics.js', './public/workspace.js'];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)));
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(names => Promise.all(
     names.filter(name => name.startsWith(prefix) && name !== cacheName).map(name => caches.delete(name))
-  )));
+  )).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', event => {
