@@ -1,4 +1,4 @@
-# Wi-Fi Performance Dashboard
+# ArcticGuardian
 
 A static website that measures download performance to the website itself. Visitors open the page in a browser and select **Run test**. No installation, account, or application download is required.
 

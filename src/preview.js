@@ -14,6 +14,7 @@ const files = new Map([
   ['/sw.js', ['../sw.js', 'text/javascript; charset=utf-8']],
   ['/index.html', ['../index.html', 'text/html; charset=utf-8']],
   ['/public/styles.css', ['../public/styles.css', 'text/css; charset=utf-8']],
+  ['/public/guardian-mark.png', ['../public/guardian-mark.png', 'image/png']],
   ['/public/sample.bin', ['../public/sample.bin', 'application/octet-stream']]
 ]);
 

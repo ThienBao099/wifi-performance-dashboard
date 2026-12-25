@@ -17,7 +17,7 @@ test('preview serves the site and its test sample', async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
     const base = `http://127.0.0.1:${server.address().port}`;
-    assert.match(await (await fetch(base)).text(), /Wi-Fi Dashboard/);
+    assert.match(await (await fetch(base)).text(), /ArcticGuardian/);
     const sample = await fetch(`${base}/public/sample.bin?test=1`);
     assert.equal((await sample.arrayBuffer()).byteLength, 4 * 1024 * 1024);
     assert.equal((await fetch(`${base}/missing`)).status, 404);
