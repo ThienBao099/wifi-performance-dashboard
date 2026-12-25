@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f2">
   <title>Wi-Fi Dashboard — Connection workspace</title>
-  <link rel="stylesheet" href="./public/styles.css?v=6">
-  <script type="module" src="./public/app.js?v=6"></script>
-  <script type="module" src="./public/workspace.js?v=6"></script>
-  <script type="module" src="./public/assistant.js?v=6"></script>
+  <link rel="stylesheet" href="./public/styles.css?v=7">
+  <script type="module" src="./public/app.js?v=7"></script>
+  <script type="module" src="./public/workspace.js?v=7"></script>
+  <script type="module" src="./public/assistant.js?v=7"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -32,7 +32,7 @@
       <nav class="nav">
         <a class="nav-link active" href="#overview"><svg class="icon"><use href="#i-grid"/></svg> Overview</a>
         <a class="nav-link" href="#workspace"><svg class="icon"><use href="#i-folder"/></svg> Offline workspace</a>
-        <a class="nav-link" href="#assistant"><svg class="icon"><use href="#i-activity"/></svg> Coding assistant</a>
+        <a class="nav-link" href="#assistant" aria-controls="assistant"><svg class="icon"><use href="#i-activity"/></svg> AI assistant</a>
       </nav>
       <div class="sidebar-note">
         <span class="mini-icon"><svg class="icon"><use href="#i-file"/></svg></span>
@@ -115,12 +115,24 @@
           </div>
           <p class="storage-note">Browser storage can be cleared by your device. Keep a separate copy of important files.</p>
         </section>
-        <section id="assistant" class="workspace assistant-panel" aria-labelledby="assistant-title">
-          <div class="section-heading"><div><div class="eyebrow">LOCAL AI</div><h2 id="assistant-title">Coding assistant</h2></div><span id="ai-state" class="subtle-pill">Model not loaded</span></div>
-          <p>Ask for code explanations, drafts, and debugging help. The model runs on your device.</p>
+        <section id="assistant" class="assistant-panel" aria-labelledby="assistant-title" hidden>
+          <div class="drawer-header">
+            <div><div class="eyebrow">LOCAL AI</div><h2 id="assistant-title">AI assistant</h2></div>
+            <div class="drawer-actions">
+              <button id="expand-assistant" class="secondary" type="button" aria-pressed="false">Expand</button>
+              <button id="close-assistant" class="secondary" type="button">Close</button>
+            </div>
+          </div>
+          <div class="assistant-body">
+          <div class="section-heading"><span id="ai-state" class="subtle-pill">Model not loaded</span></div>
+          <p>Chat with a model running on your device, online or offline after setup.</p>
           <div class="ai-setup">
-            <p><b>Qwen2.5-Coder 1.5B</b> · WebGPU required</p>
-            <p>The first load downloads a large model and saves it in browser storage for offline use.</p>
+            <label for="model-select">Local model</label>
+            <select id="model-select">
+              <option value="Qwen2.5-1.5B-Instruct-q4f32_1-MLC">General purpose · Qwen2.5 1.5B</option>
+              <option value="Qwen2.5-Coder-1.5B-Instruct-q4f32_1-MLC">Coding · Qwen2.5-Coder 1.5B</option>
+            </select>
+            <p>WebGPU required. Each model downloads separately and is saved in browser storage.</p>
             <div class="item-actions">
               <button id="load-model" type="button">Load local model</button>
               <button id="remove-model" class="secondary" type="button" hidden>Remove saved model</button>
@@ -139,12 +151,14 @@
               <button id="clear-chat" class="secondary" type="button">New chat</button>
             </div>
           </form>
-          <p class="storage-note">AI can make mistakes. Review and test generated code before using it. Chat messages stay in this tab's memory.</p>
+          <p class="storage-note">AI can make mistakes. Review important answers and test generated code. Chat messages stay in this tab's memory.</p>
+          </div>
         </section>
         <footer>Wi-Fi Dashboard <span>·</span> Browser-based workspace</footer>
       </div>
     </main>
   </div>
+  <button id="assistant-launch" type="button" aria-controls="assistant" aria-expanded="false">AI chat</button>
   <dialog id="viewer" aria-labelledby="viewer-title">
     <div class="viewer-header">
       <h2 id="viewer-title">File preview</h2>

@@ -10,9 +10,9 @@ Browser storage may be cleared or evicted. Keep a separate copy of important fil
 
 Select **View** on a saved item to preview notes, PDFs, common raster images, and text files directly from local storage. Previews work offline after the app shell is ready. PDF display depends on the browser's built-in PDF viewer. Text previews show up to 1 MiB. Other file types can be opened using **Download**.
 
-## Local coding assistant
+## Local AI assistant
 
-Open **Coding assistant** and select **Load local model** while connected. The first load downloads Qwen2.5-Coder 1.5B and its runtime into browser storage. This can take substantial time and roughly gigabytes of storage and data. A WebGPU-capable browser and device are required.
+Open **AI assistant** from the left edge and choose the general-purpose Qwen2.5 1.5B model or Qwen2.5-Coder 1.5B. Select **Load local model** while connected. Each model is downloaded separately into browser storage and can require around a gigabyte of data and storage. A WebGPU-capable browser and device are required. Use **Expand** for a wider panel.
 
 Once loaded, the model runs on the device in a Web Worker. Chat messages stay in the tab's memory and are not sent to a hosted AI service. After setup, revisit the site in the same browser and load the saved model to chat offline. Browser storage eviction can require another download. Use **Remove saved model** to reclaim its cached storage.
 

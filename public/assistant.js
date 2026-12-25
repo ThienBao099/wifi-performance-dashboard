@@ -1,4 +1,8 @@
-const MODEL = 'Qwen2.5-Coder-1.5B-Instruct-q4f32_1-MLC';
+const modelSelect = document.querySelector('#model-select');
+const launch = document.querySelector('#assistant-launch');
+const panel = document.querySelector('#assistant');
+const expand = document.querySelector('#expand-assistant');
+const close = document.querySelector('#close-assistant');
 const scope = new URL('../', import.meta.url).href;
 const runtimeCache = `wifi-ai-runtime-${scope}`;
 const runtimeFiles = ['./vendor/web-llm.js', './ai-worker.js'].map(path => new URL(path, import.meta.url).href);
@@ -16,8 +20,45 @@ let engine = null;
 let worker = null;
 let busy = false;
 let conversation = [];
+let lastOpener = launch;
 
-const instruction = 'You are a helpful coding assistant. Explain your reasoning briefly, provide clear code examples, and suggest tests for bugs. Be honest about uncertainty.';
+const instructions = {
+  general: 'You are a helpful general-purpose assistant. Give clear, thoughtful answers and be honest about uncertainty.',
+  coding: 'You are a helpful coding assistant. Explain your reasoning briefly, provide clear code examples, and suggest tests for bugs. Be honest about uncertainty.'
+};
+
+function setPanelOpen(open, opener = launch) {
+  if (open) lastOpener = opener;
+  panel.hidden = !open;
+  launch.hidden = open;
+  launch.setAttribute('aria-expanded', String(open));
+  document.querySelector('a[href="#assistant"]').setAttribute('aria-expanded', String(open));
+  window.dispatchEvent(new Event('assistant-visibility'));
+  if (open) close.focus();
+  else {
+    if (location.hash === '#assistant') history.replaceState(null, '', location.pathname + location.search);
+    lastOpener.focus();
+  }
+}
+
+launch.addEventListener('click', () => setPanelOpen(true));
+document.querySelector('a[href="#assistant"]').addEventListener('click', event => {
+  event.preventDefault();
+  setPanelOpen(true, event.currentTarget);
+});
+close.addEventListener('click', () => setPanelOpen(false));
+expand.addEventListener('click', () => {
+  const expanded = panel.classList.toggle('expanded');
+  expand.textContent = expanded ? 'Shrink' : 'Expand';
+  expand.setAttribute('aria-pressed', String(expanded));
+});
+panel.addEventListener('keydown', event => {
+  if (event.key === 'Escape') setPanelOpen(false);
+});
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#assistant') setPanelOpen(true);
+});
+if (location.hash === '#assistant') setPanelOpen(true);
 
 function updateControls() {
   load.textContent = engine ? 'Unload model' : 'Load local model';
@@ -27,6 +68,7 @@ function updateControls() {
   send.disabled = !engine || busy;
   stop.disabled = !busy || !engine;
   clear.disabled = busy;
+  modelSelect.disabled = busy || Boolean(engine);
 }
 
 function showEmpty() {
@@ -112,6 +154,7 @@ load.addEventListener('click', async () => {
       await unload();
       state.textContent = 'Model unloaded';
       progress.textContent = 'The saved model remains available for offline use.';
+      await checkSavedModel();
       return;
     }
     if (!navigator.gpu) throw new Error('WebGPU is unavailable in this browser or device.');
@@ -119,7 +162,7 @@ load.addEventListener('click', async () => {
     progress.textContent = 'Preparing the local runtime…';
     await prepareRuntime();
     const webllm = await import('./vendor/web-llm.js');
-    if (!navigator.onLine && !(await webllm.hasModelInCache(MODEL))) {
+    if (!navigator.onLine && !(await webllm.hasModelInCache(modelSelect.value))) {
       throw new Error('Connect to download the model first.');
     }
     worker = new Worker(new URL('./ai-worker.js', import.meta.url), { type: 'module' });
@@ -127,7 +170,7 @@ load.addEventListener('click', async () => {
       worker.addEventListener('error', () => reject(new Error('The AI worker could not start.')), { once: true });
     });
     engine = await Promise.race([
-      webllm.CreateWebWorkerMLCEngine(worker, MODEL, {
+      webllm.CreateWebWorkerMLCEngine(worker, modelSelect.value, {
         initProgressCallback: report => { progress.textContent = report.text; }
       }, { context_window_size: 4096 }),
       workerFailure
@@ -146,6 +189,7 @@ load.addEventListener('click', async () => {
     busy = false;
     updateControls();
     if (engine) input.focus();
+    else if (navigator.gpu) checkSavedModel().catch(() => {});
   }
 });
 
@@ -156,7 +200,7 @@ remove.addEventListener('click', async () => {
   try {
     await unload();
     const webllm = await import('./vendor/web-llm.js');
-    await webllm.deleteModelAllInfoInCache(MODEL);
+    await webllm.deleteModelAllInfoInCache(modelSelect.value);
     state.textContent = 'Model removed';
     progress.textContent = 'The saved model was removed.';
     remove.hidden = true;
@@ -185,7 +229,7 @@ form.addEventListener('submit', async event => {
       length += message.content.length;
     }
     const stream = await engine.chat.completions.create({
-      messages: [{ role: 'system', content: instruction }, ...recent],
+      messages: [{ role: 'system', content: modelSelect.value.includes('Coder') ? instructions.coding : instructions.general }, ...recent],
       stream: true, temperature: 0.2, max_tokens: 1024
     });
     for await (const chunk of stream) {
@@ -214,19 +258,29 @@ clear.addEventListener('click', () => {
   showEmpty();
 });
 
-// A loaded model can be reopened after a refresh without downloading it again.
+// Check only local cache metadata. Model downloads begin on an explicit click.
+async function checkSavedModel() {
+  remove.hidden = true;
+  if (!('caches' in window) || !(await caches.has(runtimeCache))) return;
+  const selected = modelSelect.value;
+  const webllm = await import('./vendor/web-llm.js');
+  const saved = await webllm.hasModelInCache(selected);
+  if (selected !== modelSelect.value || busy || engine) return;
+  state.textContent = saved ? 'Model saved' : 'Model not loaded';
+  progress.textContent = saved ? 'Select Load local model to start, including offline.' : '';
+  remove.hidden = !saved;
+}
+
+modelSelect.addEventListener('change', () => {
+  conversation = [];
+  showEmpty();
+  state.textContent = 'Model not loaded';
+  progress.textContent = '';
+  checkSavedModel().catch(() => {});
+});
+
 if (!navigator.gpu) {
   load.disabled = true;
   state.textContent = 'WebGPU unavailable';
   progress.textContent = 'Use a WebGPU-capable browser and device to run local AI.';
-} else if ('caches' in window) {
-  caches.has(runtimeCache).then(async exists => {
-    if (!exists) return;
-    const webllm = await import('./vendor/web-llm.js');
-    if (await webllm.hasModelInCache(MODEL)) {
-      state.textContent = 'Model saved';
-      progress.textContent = 'Select Load local model to start, including offline.';
-      remove.hidden = false;
-    }
-  }).catch(() => {});
-}
+} else { checkSavedModel().catch(() => {}); }

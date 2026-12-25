@@ -1,8 +1,8 @@
 // Cache the app shell for offline visits. Online navigation always checks for updates.
 const prefix = `wifi-dashboard-${self.registration.scope}-`;
-const cacheName = `${prefix}v6`;
-const assetPaths = ['./public/styles.css?v=6', './public/app.js?v=6',
-  './public/metrics.js', './public/workspace.js?v=6', './public/assistant.js?v=6'];
+const cacheName = `${prefix}v7`;
+const assetPaths = ['./public/styles.css?v=7', './public/app.js?v=7',
+  './public/metrics.js', './public/workspace.js?v=7', './public/assistant.js?v=7'];
 const scope = self.registration.scope;
 const indexUrl = new URL('./index.html', scope).href;
 const assetUrls = assetPaths.map(path => new URL(path, scope).href);
@@ -13,7 +13,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     // Fetch a fresh document and assets before replacing the previous worker.
-    const page = await fetch(new URL('./index.html?release=6', scope), { cache: 'reload' });
+    const page = await fetch(new URL('./index.html?release=7', scope), { cache: 'reload' });
     if (!page.ok) throw new Error('Could not cache the dashboard.');
     await cache.put(indexUrl, page);
     await cache.addAll(assetUrls.map(url => new Request(url, { cache: 'reload' })));
