@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A local, opt-in download performance dashboard.",
+  "description": "A static browser-based download performance dashboard.",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node src/preview.js",
     "test": "node --test"
   },
   "engines": {

@@ -1,34 +1,24 @@
 # Wi-Fi Performance Dashboard
 
-A small local dashboard for measuring real download performance. Built with Node.js and plain HTML, CSS, and JavaScript. No package installation is needed.
+A static website that measures download performance to the website itself. Visitors open the page in a browser and select **Run test**. No installation, account, or application download is required.
 
-## Run locally
+## How it works
 
-1. Install Node.js 20 or newer.
-2. Open a terminal in this folder.
-3. Run `npm start` or `node src/server.js`.
-4. Open `http://127.0.0.1:3000` in your browser.
-5. Enter a direct HTTPS file URL you have permission to download and select **Run test**.
+The browser fetches a 4 MiB sample from the same site and measures elapsed time. The dashboard reports average Mbps, time to response headers, and the sample size. Tests run only when requested.
 
-Set the `PORT` environment variable to use a different port. For a local file server, HTTP URLs on `localhost` and `127.0.0.1` also work. Redirects are rejected, so use the final file URL.
+Results depend on the hosting service, browser, device, and network. They do not isolate Wi-Fi speed or increase available bandwidth. This version does not monitor other devices or detect suspicious activity.
 
-## What the results mean
+## Publish with GitHub Pages
 
-- **Download speed** is the number of bytes read divided by total elapsed time, expressed in decimal megabits per second. It includes time waiting for the response.
-- **Response time** measures the time until HTTP response headers arrive. It includes connection setup and server processing.
-- **Downloaded** is the amount read, capped at 10 MiB. Tests time out after 15 seconds.
+In the repository settings, open **Pages**, select **Deploy from a branch**, then choose `main` and `/ (root)`. GitHub publishes the site at the URL shown in Pages settings.
 
-Results depend on the file server, network congestion, and other traffic. This measures the computer's path to that server, including Wi-Fi when connected over Wi-Fi. It does not measure the Wi-Fi link in isolation. Compare several runs under similar conditions. Try moving closer to the router or pausing your own large downloads and repeat the test.
+## Develop locally
 
-## Project structure
+Node.js 20 or newer is needed only for the optional developer tools.
 
-- `src/server.js` serves the dashboard locally and handles test requests.
-- `src/speed-test.js` downloads a bounded sample and calculates results.
-- `public/` contains the interface and its styles.
-- `test/` contains automated tests using Node's built-in test runner.
+```sh
+npm start
+npm test
+```
 
-Run `npm test` to check the project.
-
-## Scope
-
-The app runs tests only when requested. It does not change router settings, reserve bandwidth, or increase the internet capacity available to a user. It does not monitor other devices or detect suspicious activity. See [Product notes](PRODUCT.md) for the concept and development scope.
+Open `http://127.0.0.1:3000` for the local preview. The website itself consists of `index.html` and the files in `public/`. The `src/` directory contains the preview server, and `test/` contains automated checks.

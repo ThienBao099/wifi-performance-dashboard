@@ -2,18 +2,14 @@
 
 ## Concept
 
-The dashboard helps public Wi-Fi users and homeowners understand their own download performance. A user runs a test, sees a concise result, and can compare measurements after making ordinary changes such as moving closer to the router or pausing their own downloads.
+The dashboard helps visitors compare their connection performance in different locations using a simple browser-based test.
 
 ## Architecture
 
-The browser displays a local interface. A Node.js process on the same computer fetches a user-selected file and measures elapsed time and bytes received. The process returns the result to the interface. The app does not store test history or require an account.
+GitHub Pages serves static HTML, CSS, JavaScript, and a sample file. The browser measures the time required to fetch the sample and displays the result. There is no application server or account system.
 
-## MVP
+## MVP and differentiation
 
-The first version supports desktop computers with Node.js, manual download tests, response timing, and a responsive interface. It limits each sample to 10 MiB and 15 seconds. A phone can view the interface only if the application is separately hosted, which this version does not support.
+The first version provides a responsive interface, manual download tests, and clear timing information. Its simple workflow works on desktop and mobile browsers. Results describe the path to the hosting service and may vary with its delivery network.
 
-## Differentiation
-
-The main advantage is a simple, account-free workflow with understandable measurements and practical comparison tips. The app makes no promises about extra bandwidth. Future performance work could include a controlled test file service, opt-in local history, and clearer comparisons across repeated runs.
-
-The original concept also mentioned identifying suspicious network activity. That feature is outside this implementation.
+The original concept also mentioned suspicious network activity. That feature is outside this implementation.
