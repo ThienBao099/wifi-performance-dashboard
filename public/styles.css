@@ -213,3 +213,44 @@ footer span { margin: 0 4px; }
   .signal-art { opacity: .28; }
   .signal-art img { height: 55%; }
 }
+
+/* Quiet grid and illuminated panel edges inspired by the reference layout. */
+main {
+  background-color: #0a1826;
+  background-image:
+    radial-gradient(ellipse at 88% 8%, #16425945, transparent 42%),
+    linear-gradient(#4f8ba112 1px, transparent 1px),
+    linear-gradient(90deg, #4f8ba112 1px, transparent 1px);
+  background-size: auto, 42px 42px, 42px 42px;
+}
+.topbar { background: #0b1826e8; }
+.content { max-width: 1160px; }
+.hero {
+  border-radius: 20px;
+  border-color: #31556b;
+  background: radial-gradient(ellipse at 88% 45%, #164252 0%, transparent 53%),
+    linear-gradient(115deg, #102536, #102c3a);
+  box-shadow: 0 14px 32px #020b1633, inset 0 1px #6ab5ce16;
+}
+.hero::before { opacity: .1; }
+.hero h2, .page-heading h1 {
+  background: linear-gradient(100deg, #eff8ff 15%, #a9eaf5 70%, #70d8e8);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.metric, .history-panel, .workspace {
+  background-color: #102033;
+  background-image: radial-gradient(ellipse 120px 90px at 100% 0%, #2c73954d, transparent 72%);
+  border-color: #29445a;
+  box-shadow: 0 6px 18px #020b1629, inset 0 1px #9acde00c;
+}
+.metric { position: relative; overflow: hidden; }
+.metric-icon { border: 1px solid #38728a55; }
+.section-heading .subtle-pill { background: #0e2030; }
+.sidebar { background: linear-gradient(180deg, #0c1b2b, #0a1725); }
+.nav-link.active { background: linear-gradient(90deg, #153b4c, #122b3c); }
+.sidebar-note { background: linear-gradient(135deg, #142b3d, #102234); }
+@media (forced-colors: active) {
+  .hero h2, .page-heading h1 { color: CanvasText; background: none; }
+}
