@@ -1,25 +1,49 @@
-// Bump the version when changing the app shell so browsers receive the update.
+// Cache the app shell for offline visits. Online navigation always checks for updates.
 const prefix = `wifi-dashboard-${self.registration.scope}-`;
-const cacheName = `${prefix}v3`;
-const shell = ['./', './index.html', './public/styles.css?v=3', './public/app.js?v=3',
-  './public/metrics.js', './public/workspace.js?v=3'];
+const cacheName = `${prefix}v4`;
+const assetPaths = ['./public/styles.css?v=4', './public/app.js?v=4',
+  './public/metrics.js', './public/workspace.js?v=4'];
+const scope = self.registration.scope;
+const indexUrl = new URL('./index.html', scope).href;
+const assetUrls = assetPaths.map(path => new URL(path, scope).href);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    // Fetch a fresh document and assets before replacing the previous worker.
+    const page = await fetch(new URL('./index.html?release=4', scope), { cache: 'reload' });
+    if (!page.ok) throw new Error('Could not cache the dashboard.');
+    await cache.put(indexUrl, page);
+    await cache.addAll(assetUrls.map(url => new Request(url, { cache: 'reload' })));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(names => Promise.all(
-    names.filter(name => name.startsWith(prefix) && name !== cacheName).map(name => caches.delete(name))
-  )).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => name.startsWith(prefix) && name !== cacheName)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
-  const shellUrls = shell.map(path => new URL(path, self.registration.scope).href);
-  if (event.request.method !== 'GET' || !shellUrls.includes(url.href)) return;
-  // The shell is cached. Speed-test samples are deliberately never cached.
-  event.respondWith(caches.open(cacheName).then(async cache =>
-    (await cache.match(event.request)) || fetch(event.request)
-  ));
+  if (event.request.method !== 'GET') return;
+  if (event.request.mode === 'navigate' && new URL(event.request.url).pathname.startsWith(new URL(scope).pathname)) {
+    event.respondWith((async () => {
+      try {
+        return await fetch(new Request(event.request, { cache: 'no-cache' }));
+      } catch {
+        return (await caches.open(cacheName)).match(indexUrl);
+      }
+    })());
+    return;
+  }
+  if (assetUrls.includes(event.request.url)) {
+    event.respondWith((async () =>
+      (await (await caches.open(cacheName)).match(event.request)) || fetch(event.request)
+    )());
+  }
+  // Speed-test samples always go to the network.
 });

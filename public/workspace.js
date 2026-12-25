@@ -130,7 +130,7 @@ render().catch(error => report(`Local storage unavailable: ${error.message}`));
 
 const offlineState = document.querySelector('#offline-state');
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register(new URL('../sw.js?v=3', import.meta.url))
+  navigator.serviceWorker.register(new URL('../sw.js?v=4', import.meta.url))
     .then(() => navigator.serviceWorker.ready)
     .then(() => { offlineState.textContent = 'Offline access ready'; })
     .catch(() => { offlineState.textContent = 'Offline access unavailable'; });
