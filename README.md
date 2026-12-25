@@ -10,6 +10,14 @@ Browser storage may be cleared or evicted. Keep a separate copy of important fil
 
 Select **View** on a saved item to preview notes, PDFs, common raster images, and text files directly from local storage. Previews work offline after the app shell is ready. PDF display depends on the browser's built-in PDF viewer. Text previews show up to 1 MiB. Other file types can be opened using **Download**.
 
+## Local coding assistant
+
+Open **Coding assistant** and select **Load local model** while connected. The first load downloads Qwen2.5-Coder 1.5B and its runtime into browser storage. This can take substantial time and roughly gigabytes of storage and data. A WebGPU-capable browser and device are required.
+
+Once loaded, the model runs on the device in a Web Worker. Chat messages stay in the tab's memory and are not sent to a hosted AI service. After setup, revisit the site in the same browser and load the saved model to chat offline. Browser storage eviction can require another download. Use **Remove saved model** to reclaim its cached storage.
+
+The assistant can draft and explain code and suggest debugging steps. It cannot execute code or inspect your project automatically. Review and test its output. The bundled WebLLM runtime is provided under the [Apache 2.0 license](public/vendor/WEBLLM-LICENSE.txt).
+
 ## How it works
 
 The browser fetches a 4 MiB sample from the same site and measures elapsed time. The dashboard reports average Mbps, time to response headers, and the sample size. Tests run only when requested.

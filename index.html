@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f2">
   <title>Wi-Fi Dashboard — Connection workspace</title>
-  <link rel="stylesheet" href="./public/styles.css?v=5">
-  <script type="module" src="./public/app.js?v=5"></script>
-  <script type="module" src="./public/workspace.js?v=5"></script>
+  <link rel="stylesheet" href="./public/styles.css?v=6">
+  <script type="module" src="./public/app.js?v=6"></script>
+  <script type="module" src="./public/workspace.js?v=6"></script>
+  <script type="module" src="./public/assistant.js?v=6"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,6 +32,7 @@
       <nav class="nav">
         <a class="nav-link active" href="#overview"><svg class="icon"><use href="#i-grid"/></svg> Overview</a>
         <a class="nav-link" href="#workspace"><svg class="icon"><use href="#i-folder"/></svg> Offline workspace</a>
+        <a class="nav-link" href="#assistant"><svg class="icon"><use href="#i-activity"/></svg> Coding assistant</a>
       </nav>
       <div class="sidebar-note">
         <span class="mini-icon"><svg class="icon"><use href="#i-file"/></svg></span>
@@ -112,6 +114,32 @@
             </div>
           </div>
           <p class="storage-note">Browser storage can be cleared by your device. Keep a separate copy of important files.</p>
+        </section>
+        <section id="assistant" class="workspace assistant-panel" aria-labelledby="assistant-title">
+          <div class="section-heading"><div><div class="eyebrow">LOCAL AI</div><h2 id="assistant-title">Coding assistant</h2></div><span id="ai-state" class="subtle-pill">Model not loaded</span></div>
+          <p>Ask for code explanations, drafts, and debugging help. The model runs on your device.</p>
+          <div class="ai-setup">
+            <p><b>Qwen2.5-Coder 1.5B</b> · WebGPU required</p>
+            <p>The first load downloads a large model and saves it in browser storage for offline use.</p>
+            <div class="item-actions">
+              <button id="load-model" type="button">Load local model</button>
+              <button id="remove-model" class="secondary" type="button" hidden>Remove saved model</button>
+            </div>
+            <p id="ai-progress" role="status" aria-live="polite"></p>
+          </div>
+          <div id="chat-messages" class="chat-messages" role="log" aria-label="Chat messages" aria-live="polite">
+            <p class="empty">Load the model to start a conversation.</p>
+          </div>
+          <form id="chat-form">
+            <label for="chat-input">Message</label>
+            <textarea id="chat-input" rows="4" maxlength="8000" placeholder="Describe a coding task or paste code and an error…" required disabled></textarea>
+            <div class="item-actions">
+              <button id="send-chat" type="submit" disabled>Send message</button>
+              <button id="stop-chat" class="secondary" type="button" disabled>Stop</button>
+              <button id="clear-chat" class="secondary" type="button">New chat</button>
+            </div>
+          </form>
+          <p class="storage-note">AI can make mistakes. Review and test generated code before using it. Chat messages stay in this tab's memory.</p>
         </section>
         <footer>Wi-Fi Dashboard <span>·</span> Browser-based workspace</footer>
       </div>

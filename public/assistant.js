@@ -1,0 +1,232 @@
+const MODEL = 'Qwen2.5-Coder-1.5B-Instruct-q4f32_1-MLC';
+const scope = new URL('../', import.meta.url).href;
+const runtimeCache = `wifi-ai-runtime-${scope}`;
+const runtimeFiles = ['./vendor/web-llm.js', './ai-worker.js'].map(path => new URL(path, import.meta.url).href);
+const load = document.querySelector('#load-model');
+const remove = document.querySelector('#remove-model');
+const state = document.querySelector('#ai-state');
+const progress = document.querySelector('#ai-progress');
+const messages = document.querySelector('#chat-messages');
+const form = document.querySelector('#chat-form');
+const input = document.querySelector('#chat-input');
+const send = document.querySelector('#send-chat');
+const stop = document.querySelector('#stop-chat');
+const clear = document.querySelector('#clear-chat');
+let engine = null;
+let worker = null;
+let busy = false;
+let conversation = [];
+
+const instruction = 'You are a helpful coding assistant. Explain your reasoning briefly, provide clear code examples, and suggest tests for bugs. Be honest about uncertainty.';
+
+function updateControls() {
+  load.textContent = engine ? 'Unload model' : 'Load local model';
+  load.disabled = busy;
+  remove.disabled = busy;
+  input.disabled = !engine || busy;
+  send.disabled = !engine || busy;
+  stop.disabled = !busy || !engine;
+  clear.disabled = busy;
+}
+
+function showEmpty() {
+  const empty = document.createElement('p');
+  empty.className = 'empty';
+  empty.textContent = engine ? 'Ask a coding question to start.' : 'Load the model to start a conversation.';
+  messages.replaceChildren(empty);
+}
+
+// Render model output as text. Fenced code blocks get their own copy button.
+function renderAnswer(container, text) {
+  container.replaceChildren();
+  const parts = text.split(/(```[\s\S]*?```)/g);
+  for (const part of parts) {
+    if (!part) continue;
+    if (part.startsWith('```') && part.endsWith('```')) {
+      const code = part.slice(3, -3).replace(/^[^\n]*\n/, '');
+      const block = document.createElement('div');
+      block.className = 'code-block';
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'secondary';
+      copy.textContent = 'Copy code';
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          copy.textContent = 'Copied';
+        } catch { copy.textContent = 'Copy unavailable'; }
+      });
+      const pre = document.createElement('pre');
+      const element = document.createElement('code');
+      element.textContent = code;
+      pre.append(element);
+      block.append(copy, pre);
+      container.append(block);
+    } else {
+      const paragraph = document.createElement('p');
+      paragraph.className = 'chat-text';
+      paragraph.textContent = part;
+      container.append(paragraph);
+    }
+  }
+}
+
+function addMessage(role, text = '') {
+  messages.querySelector('.empty')?.remove();
+  const card = document.createElement('article');
+  card.className = `chat-message ${role}`;
+  const label = document.createElement('b');
+  label.textContent = role === 'user' ? 'You' : 'Coding assistant';
+  const body = document.createElement('div');
+  renderAnswer(body, text);
+  card.append(label, body);
+  messages.append(card);
+  messages.scrollTop = messages.scrollHeight;
+  return body;
+}
+
+async function prepareRuntime() {
+  const cache = await caches.open(runtimeCache);
+  for (const url of runtimeFiles) {
+    if (!(await cache.match(url))) {
+      if (!navigator.onLine) throw new Error('Connect once to download the AI runtime.');
+      await cache.add(new Request(url, { cache: 'reload' }));
+    }
+  }
+}
+
+async function unload() {
+  try { if (engine) await engine.unload(); }
+  finally {
+    worker?.terminate();
+    worker = null;
+    engine = null;
+  }
+}
+
+load.addEventListener('click', async () => {
+  busy = true;
+  updateControls();
+  try {
+    if (engine) {
+      await unload();
+      state.textContent = 'Model unloaded';
+      progress.textContent = 'The saved model remains available for offline use.';
+      return;
+    }
+    if (!navigator.gpu) throw new Error('WebGPU is unavailable in this browser or device.');
+    state.textContent = 'Loading model';
+    progress.textContent = 'Preparing the local runtime…';
+    await prepareRuntime();
+    const webllm = await import('./vendor/web-llm.js');
+    if (!navigator.onLine && !(await webllm.hasModelInCache(MODEL))) {
+      throw new Error('Connect to download the model first.');
+    }
+    worker = new Worker(new URL('./ai-worker.js', import.meta.url), { type: 'module' });
+    const workerFailure = new Promise((_, reject) => {
+      worker.addEventListener('error', () => reject(new Error('The AI worker could not start.')), { once: true });
+    });
+    engine = await Promise.race([
+      webllm.CreateWebWorkerMLCEngine(worker, MODEL, {
+        initProgressCallback: report => { progress.textContent = report.text; }
+      }, { context_window_size: 4096 }),
+      workerFailure
+    ]);
+    state.textContent = 'Model ready';
+    progress.textContent = 'Model loaded locally. You can use chat offline after caching finishes.';
+    remove.hidden = false;
+    if (!conversation.length) showEmpty();
+  } catch (error) {
+    worker?.terminate();
+    worker = null;
+    engine = null;
+    state.textContent = 'Model unavailable';
+    progress.textContent = error.message;
+  } finally {
+    busy = false;
+    updateControls();
+    if (engine) input.focus();
+  }
+});
+
+remove.addEventListener('click', async () => {
+  if (!confirm('Remove the downloaded AI model from this browser? You can download it again later.')) return;
+  busy = true;
+  updateControls();
+  try {
+    await unload();
+    const webllm = await import('./vendor/web-llm.js');
+    await webllm.deleteModelAllInfoInCache(MODEL);
+    state.textContent = 'Model removed';
+    progress.textContent = 'The saved model was removed.';
+    remove.hidden = true;
+  } catch (error) { progress.textContent = error.message; }
+  finally { busy = false; updateControls(); }
+});
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!engine || busy || !text) return;
+  busy = true;
+  updateControls();
+  input.value = '';
+  conversation.push({ role: 'user', content: text });
+  addMessage('user', text);
+  const body = addMessage('assistant', 'Thinking…');
+  let answer = '';
+  try {
+    // Limit context so long conversations remain practical on smaller GPUs.
+    const recent = [];
+    let length = 0;
+    for (const message of [...conversation].reverse()) {
+      if (recent.length && length + message.content.length > 10000) break;
+      recent.unshift(message);
+      length += message.content.length;
+    }
+    const stream = await engine.chat.completions.create({
+      messages: [{ role: 'system', content: instruction }, ...recent],
+      stream: true, temperature: 0.2, max_tokens: 1024
+    });
+    for await (const chunk of stream) {
+      answer += chunk.choices[0]?.delta?.content || '';
+      body.textContent = answer;
+      body.className = 'chat-text';
+      messages.scrollTop = messages.scrollHeight;
+    }
+    if (answer) {
+      conversation.push({ role: 'assistant', content: answer });
+      body.className = '';
+      renderAnswer(body, answer);
+    } else { body.textContent = 'No response generated.'; }
+  } catch (error) {
+    body.textContent = `Generation failed: ${error.message}`;
+  } finally {
+    busy = false;
+    updateControls();
+    input.focus();
+  }
+});
+
+stop.addEventListener('click', () => engine?.interruptGenerate());
+clear.addEventListener('click', () => {
+  conversation = [];
+  showEmpty();
+});
+
+// A loaded model can be reopened after a refresh without downloading it again.
+if (!navigator.gpu) {
+  load.disabled = true;
+  state.textContent = 'WebGPU unavailable';
+  progress.textContent = 'Use a WebGPU-capable browser and device to run local AI.';
+} else if ('caches' in window) {
+  caches.has(runtimeCache).then(async exists => {
+    if (!exists) return;
+    const webllm = await import('./vendor/web-llm.js');
+    if (await webllm.hasModelInCache(MODEL)) {
+      state.textContent = 'Model saved';
+      progress.textContent = 'Select Load local model to start, including offline.';
+      remove.hidden = false;
+    }
+  }).catch(() => {});
+}

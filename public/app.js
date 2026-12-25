@@ -81,14 +81,18 @@ updateConnection();
 // Highlight the section currently visible in the page.
 function updateNavigation() {
   const workspace = document.querySelector('#workspace');
-  const inWorkspace = workspace.getBoundingClientRect().top < window.innerHeight * 0.4;
+  const assistant = document.querySelector('#assistant');
+  const threshold = window.innerHeight * 0.4;
+  const section = assistant.getBoundingClientRect().top < threshold ? 'assistant' :
+    workspace.getBoundingClientRect().top < threshold ? 'workspace' : 'overview';
   document.querySelectorAll('.nav-link').forEach(link => {
-    const active = link.hash === (inWorkspace ? '#workspace' : '#overview');
+    const active = link.hash === `#${section}`;
     link.classList.toggle('active', active);
     if (active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
-  document.querySelector('.breadcrumb b').textContent = inWorkspace ? 'Offline workspace' : 'Overview';
+  document.querySelector('.breadcrumb b').textContent =
+    { overview: 'Overview', workspace: 'Offline workspace', assistant: 'Coding assistant' }[section];
 }
 window.addEventListener('scroll', updateNavigation, { passive: true });
 window.addEventListener('resize', updateNavigation);
